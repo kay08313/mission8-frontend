@@ -1,8 +1,20 @@
 {
   "name": "mission8-starter",
-  "private": true,
   "version": "0.0.0",
+  "private": true,
+  "description": "You may use this for any backend focused project. You can modify this in anyway you like\r You must style it",
+  "homepage": "https://github.com/teamsigmaschool/CRUD-frontend-starter#readme",
+  "bugs": {
+    "url": "https://github.com/teamsigmaschool/CRUD-frontend-starter/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/teamsigmaschool/CRUD-frontend-starter.git"
+  },
+  "license": "ISC",
+  "author": "",
   "type": "module",
+  "main": "eslint.config.js",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
