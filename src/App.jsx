@@ -346,7 +346,8 @@ function App() {
   return (
     <main>
       <div className="overlay">
-        <h1>Foodies</h1>
+        <h1>Foodini</h1>
+        <p>Your Favourite Dish Recipe</p>
         {!loggedInUser ? (
           <>
             <Login onLogin={setLoggedInUser} />
