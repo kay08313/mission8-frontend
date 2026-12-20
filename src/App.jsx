@@ -125,6 +125,7 @@ function AddRecipe({ loggedInUser }) {
   );
 }
 
+/*
 function Users() {
   const [users, setUsers] = useState([]);
 
@@ -144,6 +145,7 @@ function Users() {
     </section>
   );
 }
+*/
 
 function AddUser() {
   const [name, setName] = useState("");
@@ -231,7 +233,7 @@ function Login({ onLogin }) {
     </form>
   );
 }
-
+/*
 function Categories() {
   const [categories, setCategories] = useState([]);
 
@@ -251,6 +253,7 @@ function Categories() {
     </section>
   );
 }
+*/
 
 function App() {
   const [loggedInUser, setLoggedInUser] = useState(null);
@@ -267,8 +270,7 @@ function App() {
           <p>Welcome, {loggedInUser.user_name}!</p>
           <Recipes />
           <AddRecipe loggedInUser={loggedInUser} />
-          <Users />
-          <Categories />
+
         </>
       )}
     </main>
