@@ -15,6 +15,9 @@ const API = {
 };
 
 function Recipes({ recipes }) {
+  if (!Array.isArray(recipes)) {
+    return <p>No recipes available or error fetching recipes.</p>;
+  }
   return (
     <section>
       <h2>Recipes</h2>
