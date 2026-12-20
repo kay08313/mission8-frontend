@@ -258,14 +258,16 @@ function App() {
     <main>
       <h1>KitchenBase</h1>
       {!loggedInUser ? (
-        <Login onLogin={setLoggedInUser} />
+        <>
+          <Login onLogin={setLoggedInUser} />
+          <AddUser />
+        </>
       ) : (
         <>
           <p>Welcome, {loggedInUser.user_name}!</p>
           <Recipes />
           <AddRecipe loggedInUser={loggedInUser} />
           <Users />
-          <AddUser />
           <Categories />
         </>
       )}
