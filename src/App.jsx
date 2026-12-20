@@ -39,23 +39,15 @@ function Recipes() {
   );
 }
 
-function AddRecipe() {
+function AddRecipe({ loggedInUser }) {
   const [name, setName] = useState("");
   const [ingredients, setIngredients] = useState("");
   const [instructions, setInstructions] = useState("");
-  const [loggedInUser, setLoggedInUser] = useState(null);
+
   const [categories, setCategories] = useState([]);
   const [selectedCategoryId, setSelectedCategoryId] = useState("");
 
-  useEffect(() => {
-    fetch(API.loggedInUser)
-      .then(res => {
-        if (!res.ok) throw new Error('No logged-in user');
-        return res.json();
-      })
-      .then(data => setLoggedInUser(data))
-      .catch(() => setLoggedInUser(null));
-  }, []);
+
 
   useEffect(() => {
     fetch(API.categories)
@@ -210,6 +202,36 @@ function AddUser() {
   );
 }
 
+function Login({ onLogin }) {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+
+    const res = await fetch(API.loggedInUser, {
+      method: "POST", // or whatever your backend uses
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password }),
+    });
+
+    if (res.ok) {
+      const user = await res.json();
+      onLogin(user); // pass logged-in user up
+    } else {
+      alert("Login failed");
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <input placeholder="Email" value={email} onChange={e => setEmail(e.target.value)} />
+      <input placeholder="Password" type="password" value={password} onChange={e => setPassword(e.target.value)} />
+      <button type="submit">Log In</button>
+    </form>
+  );
+}
+
 function Categories() {
   const [categories, setCategories] = useState([]);
 
@@ -231,18 +253,22 @@ function Categories() {
 }
 
 function App() {
+  const [loggedInUser, setLoggedInUser] = useState(null);
   return (
     <main>
       <h1>KitchenBase</h1>
-      <p>A simple recipe collection.</p>
-
-      <Recipes />
-      <AddRecipe />
-
-      <Users />
-      <AddUser />
-
-      <Categories />
+      {!loggedInUser ? (
+        <Login onLogin={setLoggedInUser} />
+      ) : (
+        <>
+          <p>Welcome, {loggedInUser.user_name}!</p>
+          <Recipes />
+          <AddRecipe loggedInUser={loggedInUser} />
+          <Users />
+          <AddUser />
+          <Categories />
+        </>
+      )}
     </main>
   );
 }
