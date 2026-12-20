@@ -5,6 +5,10 @@ import Form from 'react-bootstrap/Form';
 import Button from 'react-bootstrap/Button';
 import './App.css';
 
+import Container from 'react-bootstrap/Container';
+import Row from 'react-bootstrap/Row';
+import Col from 'react-bootstrap/Col';
+
 // Replace these URLs with your own API endpoints
 const API = {
   recipes: "https://mission8-backend-production.up.railway.app/recipes",
@@ -22,21 +26,27 @@ function Recipes({ recipes }) {
   return (
     <section>
       <h2>Recipes</h2>
-      {recipes.map(recipe => (
-        <Card key={recipe.id} style={{ width: '18rem', marginBottom: '1rem' }}>
-          <Card.Body>
-            <Card.Title>{recipe.recipe_name}</Card.Title>
-            <Card.Subtitle className="mb-2 text-muted">
-              Author: {recipe.user_name} | Category: {recipe.category_name}
-            </Card.Subtitle>
-            <Card.Text>
-              <strong>Ingredients:</strong> {recipe.ingredients}
-              <br />
-              <strong>Instructions:</strong> {recipe.instructions}
-            </Card.Text>
-          </Card.Body>
-        </Card>
-      ))}
+      <Container>
+        <Row>
+          {recipes.map(recipe => (
+            <Col key={recipe.id} md={4} className="mb-4">
+              <Card>
+                <Card.Body>
+                  <Card.Title>{recipe.recipe_name}</Card.Title>
+                  <Card.Subtitle className="mb-2 text-muted">
+                    Author: {recipe.user_name} | Category: {recipe.category_name}
+                  </Card.Subtitle>
+                  <Card.Text>
+                    <strong>Ingredients:</strong> {recipe.ingredients}
+                    <br />
+                    <strong>Instructions:</strong> {recipe.instructions}
+                  </Card.Text>
+                </Card.Body>
+              </Card>
+            </Col>
+          ))}
+        </Row>
+      </Container>
     </section>
   );
 }
@@ -335,19 +345,22 @@ function App() {
 
   return (
     <main>
-      <h1>KitchenBase</h1>
-      {!loggedInUser ? (
-        <>
-          <Login onLogin={setLoggedInUser} />
-          <AddUser />
-        </>
-      ) : (
-        <>
-          <p>Welcome, {loggedInUser.user_name}!</p>
-          <Recipes recipes={recipes} />
-          <AddRecipe loggedInUser={loggedInUser} onRecipeAdded={fetchRecipes} />
-        </>
-      )}
+      <div className="overlay">
+        <h1>Foodies</h1>
+        {!loggedInUser ? (
+          <>
+            <Login onLogin={setLoggedInUser} />
+            <AddUser />
+          </>
+        ) : (
+          <>
+            <p>Welcome, {loggedInUser.user_name}!</p>
+            <Recipes recipes={recipes} />
+            <AddRecipe loggedInUser={loggedInUser} onRecipeAdded={fetchRecipes} />
+          </>
+        )}
+      </div>
+
     </main>
   );
 }

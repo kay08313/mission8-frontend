@@ -1,8 +1,27 @@
 main {
     max-width: 800px;
     margin: 2rem auto;
-    padding: 0 1rem;
+    padding: 2rem 1rem;
     font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+
+    background-image: url('https://media.gettyimages.com/id/165798910/vector/world-on-a-fork.jpg?s=612x612&w=gi&k=20&c=0rdNN4O-ym9hZVipf20xbBrRALI9uFMUQVTzSz7AP9o=');
+    /* or URL of your choice */
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    border-radius: 12px;
+    /* soften edges */
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    color: #fff;
+    /* text color on image */
+}
+
+.overlay {
+    background-color: rgba(0, 0, 0, 0.5);
+    /* black translucent */
+    padding: 2rem;
+    border-radius: 12px;
 }
 
 h1 {
