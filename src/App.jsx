@@ -2,14 +2,12 @@ import { useEffect, useState } from "react";
 
 // Replace these URLs with your own API endpoints
 const API = {
-  recipes: "https://your-api.com/recipes",
-  recipeById: "https://your-api.com/recipes/1",
-  createRecipe: "https://your-api.com/recipes",
-
-  users: "https://your-api.com/users",
-  createUser: "https://your-api.com/users",
-
-  categories: "https://your-api.com/categories",
+  recipes: "https://mission8-backend-production.up.railway.app/recipes",
+  createRecipe: "https://mission8-backend-production.up.railway.app/recipes",
+  users: "https://mission8-backend-production.up.railway.app/users",
+  createUser: "https://mission8-backend-production.up.railway.app/users",
+  categories: "https://mission8-backend-production.up.railway.app/categories",
+  loggedInUser: "https://mission8-backend-production.up.railway.app/users/login",
 };
 
 function Recipes() {
@@ -21,17 +19,19 @@ function Recipes() {
       .then((data) => setRecipes(data));
   }, []);
 
+
+
   return (
     <section>
       <h2>Recipes</h2>
 
       {recipes.map((recipe) => (
         <article key={recipe.id}>
-          <h3>{recipe.name}</h3>
+          <h3>{recipe.recipe_name}</h3>
           <p>{recipe.ingredients}</p>
           <p>{recipe.instructions}</p>
           <small>
-            Author: {recipe.author} | Category: {recipe.category}
+            Author: {recipe.user_name} | Category: {recipe.category_name}
           </small>
         </article>
       ))}
@@ -43,9 +43,39 @@ function AddRecipe() {
   const [name, setName] = useState("");
   const [ingredients, setIngredients] = useState("");
   const [instructions, setInstructions] = useState("");
+  const [loggedInUser, setLoggedInUser] = useState(null);
+  const [categories, setCategories] = useState([]);
+  const [selectedCategoryId, setSelectedCategoryId] = useState("");
+
+  useEffect(() => {
+    fetch(API.loggedInUser)
+      .then(res => {
+        if (!res.ok) throw new Error('No logged-in user');
+        return res.json();
+      })
+      .then(data => setLoggedInUser(data))
+      .catch(() => setLoggedInUser(null));
+  }, []);
+
+  useEffect(() => {
+    fetch(API.categories)
+      .then(res => res.json())
+      .then(data => setCategories(data))
+      .catch(() => setCategories([]));
+  }, []);
 
   async function handleSubmit(event) {
     event.preventDefault();
+
+    if (!loggedInUser) {
+      alert("Please log in to add a recipe.");
+      return;
+    }
+
+    if (!selectedCategoryId) {
+      alert("Please select a category");
+      return;
+    }
 
     await fetch(API.createRecipe, {
       method: "POST",
@@ -53,9 +83,11 @@ function AddRecipe() {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        name,
+        recipe_name: name,
         ingredients,
         instructions,
+        user_id: loggedInUser.id, // you need a way to select this
+        category_id: selectedCategoryId, // and this too
       }),
     });
 
@@ -88,6 +120,12 @@ function AddRecipe() {
           value={instructions}
           onChange={(event) => setInstructions(event.target.value)}
         />
+        <select onChange={e => setSelectedCategoryId(Number(e.target.value))} value={selectedCategoryId}>
+          <option value="">Select category</option>
+          {categories.map(c => (
+            <option key={c.id} value={c.id}>{c.categories}</option>
+          ))}
+        </select>
 
         <button type="submit">Add Recipe</button>
       </form>
@@ -109,9 +147,7 @@ function Users() {
       <h2>Users</h2>
 
       {users.map((user) => (
-        <p key={user.id}>
-          {user.name} - {user.email}
-        </p>
+        <p key={user.id}>{user.user_name} - {user.email}</p>
       ))}
     </section>
   );
@@ -120,6 +156,7 @@ function Users() {
 function AddUser() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -130,13 +167,16 @@ function AddUser() {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        name,
+        user_name: name,
+        user_password: password, // add state and input for password
+        login: false,
         email,
       }),
     });
 
     setName("");
     setEmail("");
+    setPassword("");
 
     alert("User added!");
   }
@@ -150,6 +190,12 @@ function AddUser() {
           placeholder="Name"
           value={name}
           onChange={(event) => setName(event.target.value)}
+        />
+        <input
+          type="password"
+          placeholder="Password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
         />
 
         <input
@@ -178,7 +224,7 @@ function Categories() {
       <h2>Categories</h2>
 
       {categories.map((category) => (
-        <p key={category.id}>{category.name}</p>
+        <p key={category.id}>{category.categories}</p>
       ))}
     </section>
   );
