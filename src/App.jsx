@@ -1,4 +1,8 @@
 import { useEffect, useState } from "react";
+import Card from 'react-bootstrap/Card';
+import 'bootstrap/dist/css/bootstrap.min.css';
+import Form from 'react-bootstrap/Form';
+import Button from 'react-bootstrap/Button';
 
 // Replace these URLs with your own API endpoints
 const API = {
@@ -15,14 +19,19 @@ function Recipes({ recipes }) {
     <section>
       <h2>Recipes</h2>
       {recipes.map(recipe => (
-        <article key={recipe.id}>
-          <h3>{recipe.recipe_name}</h3>
-          <p>{recipe.ingredients}</p>
-          <p>{recipe.instructions}</p>
-          <small>
-            Author: {recipe.user_name} | Category: {recipe.category_name}
-          </small>
-        </article>
+        <Card key={recipe.id} style={{ width: '18rem', marginBottom: '1rem' }}>
+          <Card.Body>
+            <Card.Title>{recipe.recipe_name}</Card.Title>
+            <Card.Subtitle className="mb-2 text-muted">
+              Author: {recipe.user_name} | Category: {recipe.category_name}
+            </Card.Subtitle>
+            <Card.Text>
+              <strong>Ingredients:</strong> {recipe.ingredients}
+              <br />
+              <strong>Instructions:</strong> {recipe.instructions}
+            </Card.Text>
+          </Card.Body>
+        </Card>
       ))}
     </section>
   );
@@ -78,34 +87,56 @@ function AddRecipe({ loggedInUser, onRecipeAdded }) {
   return (
     <section>
       <h2>Add Recipe</h2>
+      <Form onSubmit={handleSubmit}>
+        <Form.Group className="mb-3" controlId="recipeName">
+          <Form.Label>Recipe Name</Form.Label>
+          <Form.Control
+            type="text"
+            placeholder="Enter recipe name"
+            value={name}
+            onChange={e => setName(e.target.value)}
+          />
+        </Form.Group>
 
-      <form onSubmit={handleSubmit}>
-        <input
-          placeholder="Recipe name"
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-        />
+        <Form.Group className="mb-3" controlId="ingredients">
+          <Form.Label>Ingredients</Form.Label>
+          <Form.Control
+            as="textarea"
+            rows={3}
+            placeholder="Enter ingredients"
+            value={ingredients}
+            onChange={e => setIngredients(e.target.value)}
+          />
+        </Form.Group>
 
-        <textarea
-          placeholder="Ingredients"
-          value={ingredients}
-          onChange={(event) => setIngredients(event.target.value)}
-        />
+        <Form.Group className="mb-3" controlId="instructions">
+          <Form.Label>Instructions</Form.Label>
+          <Form.Control
+            as="textarea"
+            rows={3}
+            placeholder="Enter instructions"
+            value={instructions}
+            onChange={e => setInstructions(e.target.value)}
+          />
+        </Form.Group>
 
-        <textarea
-          placeholder="Instructions"
-          value={instructions}
-          onChange={(event) => setInstructions(event.target.value)}
-        />
-        <select onChange={e => setSelectedCategoryId(Number(e.target.value))} value={selectedCategoryId}>
-          <option value="">Select category</option>
-          {categories.map(c => (
-            <option key={c.id} value={c.id}>{c.categories}</option>
-          ))}
-        </select>
+        <Form.Group className="mb-3" controlId="categorySelect">
+          <Form.Label>Category</Form.Label>
+          <Form.Select
+            value={selectedCategoryId}
+            onChange={e => setSelectedCategoryId(Number(e.target.value))}
+          >
+            <option value="">Select category</option>
+            {categories.map(c => (
+              <option key={c.id} value={c.id}>{c.categories}</option>
+            ))}
+          </Form.Select>
+        </Form.Group>
 
-        <button type="submit">Add Recipe</button>
-      </form>
+        <Button variant="primary" type="submit">
+          Add Recipe
+        </Button>
+      </Form>
     </section>
   );
 }
