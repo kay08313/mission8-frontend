@@ -10,22 +10,11 @@ const API = {
   loggedInUser: "https://mission8-backend-production.up.railway.app/users/login",
 };
 
-function Recipes() {
-  const [recipes, setRecipes] = useState([]);
-
-  useEffect(() => {
-    fetch(API.recipes)
-      .then((response) => response.json())
-      .then((data) => setRecipes(data));
-  }, []);
-
-
-
+function Recipes({ recipes }) {
   return (
     <section>
       <h2>Recipes</h2>
-
-      {recipes.map((recipe) => (
+      {recipes.map(recipe => (
         <article key={recipe.id}>
           <h3>{recipe.recipe_name}</h3>
           <p>{recipe.ingredients}</p>
@@ -39,7 +28,7 @@ function Recipes() {
   );
 }
 
-function AddRecipe({ loggedInUser }) {
+function AddRecipe({ loggedInUser, onRecipeAdded }) {
   const [name, setName] = useState("");
   const [ingredients, setIngredients] = useState("");
   const [instructions, setInstructions] = useState("");
@@ -59,10 +48,6 @@ function AddRecipe({ loggedInUser }) {
   async function handleSubmit(event) {
     event.preventDefault();
 
-    if (!loggedInUser) {
-      alert("Please log in to add a recipe.");
-      return;
-    }
 
     if (!selectedCategoryId) {
       alert("Please select a category");
@@ -86,8 +71,8 @@ function AddRecipe({ loggedInUser }) {
     setName("");
     setIngredients("");
     setInstructions("");
-
     alert("Recipe added!");
+    if (onRecipeAdded) onRecipeAdded(); // refresh recipe list
   }
 
   return (
@@ -173,6 +158,7 @@ function AddUser() {
     setPassword("");
 
     alert("User added!");
+
   }
 
   return (
@@ -257,6 +243,20 @@ function Categories() {
 
 function App() {
   const [loggedInUser, setLoggedInUser] = useState(null);
+  const [recipes, setRecipes] = useState([]);
+
+  async function fetchRecipes() {
+    const res = await fetch(API.recipes);
+    const data = await res.json();
+    setRecipes(data);
+  }
+
+  useEffect(() => {
+    (async () => {
+      await fetchRecipes();
+    })();
+  }, []);
+
   return (
     <main>
       <h1>KitchenBase</h1>
@@ -268,9 +268,8 @@ function App() {
       ) : (
         <>
           <p>Welcome, {loggedInUser.user_name}!</p>
-          <Recipes />
-          <AddRecipe loggedInUser={loggedInUser} />
-
+          <Recipes recipes={recipes} />
+          <AddRecipe loggedInUser={loggedInUser} onRecipeAdded={fetchRecipes} />
         </>
       )}
     </main>
